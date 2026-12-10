@@ -4,7 +4,7 @@
 
 GYPSY Vantage is a custom, mobile-friendly dashboard for monitoring and controlling equipment used by GYPSY Village and its carts, both on set and remotely. The system will grow to cover EcoFlow power stations first, then AJA routers, Lectrosonics D² devices, UniFi gear, a Sol-Ark battery truck, Luminex switches, and other production control equipment.
 
-This file is the durable project overview for Claude and other coding assistants. Keep it current as decisions are made. Treat this as an evolving system: add concrete device models, protocols, capabilities, and operational details as they are confirmed. Do not invent undocumented device behavior.
+This file is the durable project overview for Claude and other coding assistants. Keep it current as decisions are made. Treat this as an evolving system: add concrete device models, protocols, capabilities, and operational details as they are confirmed. Do not invent undocumented device behavior. The current architecture below is a recommendation for discussion, not a record that the user has approved every component.
 
 ## Product goals
 
@@ -19,11 +19,16 @@ This file is the durable project overview for Claude and other coding assistants
 
 The repository is an early scaffold. `app.py` contains a minimal FastAPI app, `requirements.txt` currently lists FastAPI, and `vercel-demo/` is an existing experiment. `README.md` describes the dashboard goal. The TODO mentions discovering a local device by MAC address, a mobile GUI, manual refresh, and deciding a suitable EcoFlow API refresh interval. Inspect existing code before changing direction; do not assume the demo is production architecture.
 
+## Confirmed user requirements
+
+- EcoFlow telemetry should use the local device path whenever the local host can reach the device. If the local path is unreachable, use EcoFlow's cloud path when that model/account supports it. This is a local-first fallback policy, not a guarantee that every EcoFlow model supports both paths.
+- The user wants both Claude and Codex to audit each other's work, and to audit the user's own contributions as needed. Apply extra scrutiny to major changes and code that could cause serious breakage, data loss, security exposure, or unsafe equipment behavior.
+
 ## Recommended system shape
 
 Use a **local equipment agent plus a hosted control plane**.
 
-1. **Local agent (Raspberry Pi or Windows host):** discovers/configures reachable devices, communicates with them over the site LAN or their vendor cloud API, normalizes readings, and sends telemetry to the hosted service. It also receives approved commands, validates them against device capabilities and local policy, executes them, and reports results. Package the agent so it can run as a service and recover after restarts or network interruptions.
+1. **Local agent (Raspberry Pi or Windows host):** discovers/configures reachable devices, communicates with them over the site LAN, and uses a vendor cloud API as fallback when the local path is unreachable and the device/account supports that path. It normalizes readings and sends telemetry to the hosted service. It also receives approved commands, validates them against device capabilities and local policy, executes them, and reports results. Package the agent so it can run as a service and recover after restarts or network interruptions.
 2. **Hosted application/API:** authenticates users and local agents, stores sites, equipment, telemetry, and command history, provides dashboard/API access, and queues remote commands for the appropriate local agent. It should not need inbound access to the venue LAN.
 3. **Browser UI:** reads current status/history and issues authenticated commands through the hosted API. Display last-seen time and data freshness on every relevant device view.
 
@@ -33,7 +38,7 @@ Prefer **outbound-only agent connections** to the hosted service (HTTPS requests
 
 - Keep Python for the local agent and device adapters; FastAPI is appropriate for a local diagnostics/configuration API if one is needed.
 - For the hosted dashboard, use a conventional web framework that deploys cleanly to Vercel (for example, Next.js/TypeScript) if the current `vercel-demo` is only a minimal demo. Keep the cloud API thin and stateless.
-- Use managed PostgreSQL for durable structured data. A Vercel-compatible Postgres provider such as Neon, or a managed platform such as Supabase, is a better fit than treating Vercel's serverless filesystem or process memory as a database. Select one provider before implementation and document its migrations, backup, and retention plan.
+- Use a managed database for durable structured data. PostgreSQL is a strong default for the relational data and history described here. Vercel connects to external database providers through integrations; do not assume that a Vercel deployment automatically includes a database. Neon, Supabase, and other providers are candidates, not selected services. Compare current pricing, limits, region, backup/recovery, and connection guidance before choosing one. Never use a serverless function's local filesystem or process memory as durable shared storage.
 - Python/FastAPI can remain on the cloud side if there is a specific need and the deployment/runtime constraints are verified. It is not inherently wrong, but a long-running FastAPI process or device poller should not be placed in a serverless Vercel function. Keep continuous polling and LAN access in the local agent.
 
 These are architectural defaults, not commitments to add every component immediately. Begin with one EcoFlow adapter, one authenticated agent, a small cloud API, and the smallest useful dashboard.
@@ -69,12 +74,13 @@ Represent capabilities and metrics explicitly. Examples such as battery percenta
 
 ## EcoFlow-first plan
 
-1. Inventory the EcoFlow models, firmware, network setup, and available integration path for the actual units. Distinguish local/LAN access from vendor-cloud API access; capabilities and availability may vary by model and account.
-2. Define the read-only metrics required for the first dashboard and their units, timestamps, update cadence, and stale-data threshold.
-3. Implement an EcoFlow adapter behind a common device interface. Keep vendor-specific authentication, parsing, retries, and rate limits inside the adapter.
-4. Build local discovery as an optional helper. MAC/IP scans should produce candidates for explicit enrollment, not silently authorize control or assume a fixed IP.
-5. Send normalized telemetry through the agent to the cloud and show freshness, connection state, and meaningful error messages.
-6. Add control only after confirming supported operations, safety constraints, API limits, and how results are acknowledged. Require confirmation for consequential actions and retain an audit trail.
+1. Inventory the EcoFlow models, firmware, network setup, and supported local and vendor-cloud integration paths for the actual units. Capabilities and availability may vary by model and account; verify them rather than assuming both paths exist.
+2. For each model, prefer local communication while reachable. If local communication fails, attempt cloud access only if configured and supported. Track which path produced each observation, expose the active/fallback/unavailable state, and do not mark the device offline until all configured paths fail.
+3. Define the initial metrics and their units, timestamps, update cadence, and stale-data threshold with the user.
+4. Implement an EcoFlow adapter behind a common device interface. Keep vendor-specific authentication, parsing, retries, path selection, and rate limits inside the adapter.
+5. Build local discovery as an optional helper. MAC/IP scans should produce candidates for explicit enrollment, not silently authorize control or assume a fixed IP.
+6. Send normalized telemetry through the agent to the cloud and show freshness, connection state, source path, and meaningful error messages. Deduplicate or reconcile overlapping observations and retain source timestamps/receive timestamps so a path switch does not make old data look current.
+7. Add control only after confirming supported operations, safety constraints, API limits, and how results are acknowledged. Require confirmation for consequential actions and retain an audit trail.
 
 Do not guess an API refresh interval. Respect documented vendor limits and measure actual update behavior. Use backoff on errors, jitter to avoid synchronized polling, and a configurable cadence. Avoid high-frequency polling that burns battery, overloads a device/API, or creates unnecessary cloud writes.
 
@@ -96,14 +102,22 @@ Do not guess an API refresh interval. Respect documented vendor limits and measu
 - Read this file and the relevant existing code before proposing or making changes.
 - Keep the architecture modular: shared domain/API contracts, vendor adapters, local agent, cloud service, and UI should have clear boundaries.
 - Prefer small, reviewable increments. For each increment, state assumptions, changed files, and how it was verified.
+- Audit meaningful work across authors: Claude reviews Codex changes, Codex reviews Claude changes, and either may review user-provided code or design decisions when useful. For major changes and code with high impact (deployment, database migrations/deletion, credentials/authentication, network exposure, or equipment control), perform a focused second review before treating it as ready. State concrete findings and unresolved risks; do not rubber-stamp work or imply that review guarantees zero defects.
+- Separate **confirmed requirements**, **proposals**, and **unknowns** in plans and documentation. Do not silently turn a recommendation in this file into an approved decision.
+- When a missing fact could change device compatibility, connectivity, safety, data handling, cost, or deployment, pause that dependent implementation and ask the user a specific question. Continue only independent work. Do not fill gaps with plausible-sounding guesses.
+- Before relying on vendor APIs, device protocol details, cloud provider behavior, or current limits/pricing, consult authoritative current documentation where available and identify the source. If the source is unavailable or ambiguous, mark the behavior unverified and ask for confirmation.
+- Never claim code or behavior is verified unless the relevant check was actually run. Report what was checked and what remains unchecked. No assistant can promise a mistake-free result; reduce errors through explicit assumptions, documentation checks, focused changes, and verification.
 - Do not add credentials, real device identifiers, or production endpoints to the repository.
 - Do not invent vendor API endpoints, protocol details, metrics, or control capabilities. Mark unknowns and ask for device/API documentation when needed.
+- Keep control disabled by default until the specific device, operation, authorization, safe failure behavior, and user confirmation requirements are documented and reviewed.
 - Avoid introducing infrastructure or dependencies until a concrete requirement calls for them.
 - Keep this document aligned with decisions actually adopted; label proposals as proposals until selected.
 
 ## Open architecture decisions
 
 - Exact EcoFlow models and their supported local/cloud integration methods.
+- Which local and EcoFlow cloud paths are actually supported by each installed model/account, and what credentials, permissions, latency, and rate limits apply.
+- Whether the first milestone is strictly monitoring or includes remote control; if control is included, which individual operations are in scope.
 - Whether the first deployment is Raspberry Pi, Windows, or both, and how the agent is installed and updated.
 - Hosted database/provider, authentication provider, and data retention needs.
 - Whether cloud and UI use one Next.js app or a separate API service.
