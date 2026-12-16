@@ -17,12 +17,13 @@ This file is the durable project overview for Claude and other coding assistants
 
 ## Current repository state
 
-The repository now contains a small read-only EcoFlow status page. `app.py` is the Vercel entry point; `api/` contains authenticated FastAPI routes; `services/ecoflow/` signs requests to the legacy IoT Open API and normalizes account devices; `static/` holds the HTML, CSS, and browser JavaScript. Credentials and the dashboard password are configured as server environment variables. The page supports manual refresh and does not write device settings or persist history. `vercel-demo/` remains an empty experiment folder, not production architecture.
+The repository now contains a small read-only EcoFlow status page. `app.py` is the Vercel entry point; `api/` contains FastAPI routes; `services/ecoflow/` signs requests to the legacy IoT Open API and normalizes account devices; `static/` holds the HTML, CSS, and browser JavaScript. EcoFlow credentials are configured as server environment variables. The page supports manual refresh and does not write device settings or persist history. Dashboard login is deliberately deferred for this milestone; until added, the public URL exposes device telemetry. `vercel-demo/` remains an empty experiment folder, not production architecture.
 
 ## Confirmed user requirements
 
 - **Current milestone:** build a read-only EcoFlow status dashboard hosted on Vercel. For now, it calls EcoFlow's cloud API directly; no local agent or device controls are part of this milestone. The local agent, when added, will run on Windows.
 - Use the user's existing EcoFlow Access Key / Secret Key for the initial dashboard unless compatibility checks show a specific need to migrate to the newer V3 API. Keep both credentials server-side.
+- **Authentication is deferred:** the current dashboard has no username or password. Add access control before broad sharing or operational use.
 - EcoFlow telemetry should use the local device path whenever the local host can reach the device. If the local path is unreachable, use EcoFlow's cloud path when that model/account supports it. This is a local-first fallback policy, not a guarantee that every EcoFlow model supports both paths.
 - The user wants both Claude and Codex to audit each other's work, and to audit the user's own contributions as needed. Apply extra scrutiny to major changes and code that could cause serious breakage, data loss, security exposure, or unsafe equipment behavior.
 
