@@ -1,8 +1,5 @@
-from fastapi import FastAPI
+"""Vercel entry point. Application setup lives in api.main."""
 
-app = FastAPI()
+from api.main import app
 
-
-@app.get("/")
-def read_root():
-    return {"message": "Hello from Vercel"}
+__all__ = ["app"]

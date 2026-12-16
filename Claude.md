@@ -17,10 +17,12 @@ This file is the durable project overview for Claude and other coding assistants
 
 ## Current repository state
 
-The repository is an early scaffold. `app.py` contains a minimal FastAPI app, `requirements.txt` currently lists FastAPI, and `vercel-demo/` is an existing experiment. `README.md` describes the dashboard goal. The TODO mentions discovering a local device by MAC address, a mobile GUI, manual refresh, and deciding a suitable EcoFlow API refresh interval. Inspect existing code before changing direction; do not assume the demo is production architecture.
+The repository now contains a small read-only EcoFlow status page. `app.py` is the Vercel entry point; `api/` contains authenticated FastAPI routes; `services/ecoflow/` signs requests to the legacy IoT Open API and normalizes account devices; `static/` holds the HTML, CSS, and browser JavaScript. Credentials and the dashboard password are configured as server environment variables. The page supports manual refresh and does not write device settings or persist history. `vercel-demo/` remains an empty experiment folder, not production architecture.
 
 ## Confirmed user requirements
 
+- **Current milestone:** build a read-only EcoFlow status dashboard hosted on Vercel. For now, it calls EcoFlow's cloud API directly; no local agent or device controls are part of this milestone. The local agent, when added, will run on Windows.
+- Use the user's existing EcoFlow Access Key / Secret Key for the initial dashboard unless compatibility checks show a specific need to migrate to the newer V3 API. Keep both credentials server-side.
 - EcoFlow telemetry should use the local device path whenever the local host can reach the device. If the local path is unreachable, use EcoFlow's cloud path when that model/account supports it. This is a local-first fallback policy, not a guarantee that every EcoFlow model supports both paths.
 - The user wants both Claude and Codex to audit each other's work, and to audit the user's own contributions as needed. Apply extra scrutiny to major changes and code that could cause serious breakage, data loss, security exposure, or unsafe equipment behavior.
 
@@ -118,9 +120,9 @@ Do not guess an API refresh interval. Respect documented vendor limits and measu
 - Exact EcoFlow models and their supported local/cloud integration methods.
 - Which local and EcoFlow cloud paths are actually supported by each installed model/account, and what credentials, permissions, latency, and rate limits apply.
 - Whether the first milestone is strictly monitoring or includes remote control; if control is included, which individual operations are in scope.
-- Whether the first deployment is Raspberry Pi, Windows, or both, and how the agent is installed and updated.
+- How the future Windows local agent will be installed and updated.
 - Hosted database/provider, authentication provider, and data retention needs.
-- Whether cloud and UI use one Next.js app or a separate API service.
+- How the Vercel dashboard will authenticate users and where any future persistent history will be stored.
 - Number of sites/agents/users and expected telemetry volume.
 - Which control actions are in scope and what confirmation/authorization each requires.
 - Offline buffering duration, alerting requirements, and remote support expectations.
