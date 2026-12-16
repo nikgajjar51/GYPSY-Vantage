@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111714">
+    <title>GYPSY Vantage · EcoFlow</title>
+    <link rel="stylesheet" href="/static/css/status.css">
+    <script src="/static/js/status.js" defer></script>
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">GYPSY Vantage</p>
+          <h1>EcoFlow status</h1>
+          <p class="subtitle">Devices linked to your EcoFlow account</p>
+        </div>
+        <button class="refresh-button" id="refresh" type="button">Refresh</button>
+      </header>
+
+      <section class="summary" id="summary" aria-label="Device counts" hidden></section>
+      <p class="message" id="message" role="status">Loading EcoFlow devices…</p>
+      <section class="device-grid" id="devices" aria-label="EcoFlow devices" aria-live="polite"></section>
+    </main>
+  </body>
+</html>
