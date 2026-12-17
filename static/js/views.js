@@ -96,14 +96,41 @@ export function cartDetailView(cart, devices, snapshot) {
   const ecoFlowSection = matched.length
     ? matched.map((device) => detailedDevice(device, snapshot.checkedAt)).join("")
     : `<div class="empty-card"><span class="empty-card__icon">⌁</span><h3>No EcoFlow match yet</h3><p>Add the exact account device name to this cart in <code>static/config/cart-layout.json</code>.</p></div>`;
-
+  const tabs = ["Overview", "Power", ...new Set((cart.equipment || []).map((item) => item.kind))];
+  const tabLabels = { wireless: "Wireless", network: "Network", console: "Opengear", router: "Routing" };
+  const tabButtons = tabs.map((tab, index) => {
+    const label = tabLabels[tab] || tab;
+    const key = tab.toLowerCase();
+    return `<button class="detail-tab${index === 0 ? " is-active" : ""}" type="button" role="tab" aria-selected="${index === 0}" data-system-tab="${escapeHtml(key)}">${escapeHtml(label)}</button>`;
+  }).join("");
+  const equipmentPanels = (cart.equipment || []).map((item) => equipmentPanel(item)).join("");
   return `<div class="page-heading"><div><p class="eyebrow">${escapeHtml(cart.category)} cart · Slot ${escapeHtml(cart.slot)}</p><h1>${escapeHtml(cart.name)}</h1><p class="page-heading__sub">Equipment and connection status for this cart</p></div><span class="page-tag">Cart detail</span></div>
-    <section class="detail-section"><div class="section-heading"><div><span class="section-heading__eyebrow">Power</span><h2>EcoFlow</h2></div></div>${ecoFlowSection}</section>
-    <section class="detail-section"><div class="section-heading"><div><span class="section-heading__eyebrow">Future connections</span><h2>Cart equipment</h2></div></div><div class="future-grid">${futureSystemCard("UniFi", "Network health and connected devices")}${futureSystemCard("Opengear", "Console access and out-of-band status")}</div></section>`;
+    <section class="detail-section cart-systems"><div class="detail-tabs" role="tablist" aria-label="${escapeHtml(cart.name)} systems">${tabButtons}</div>
+      <div class="detail-tab-panel is-visible" data-system-panel="overview"><div class="cart-equipment-grid">${(cart.equipment || []).map((item) => equipmentCard(item)).join("")}</div></div>
+      <div class="detail-tab-panel" data-system-panel="power"><div class="section-heading"><div><span class="section-heading__eyebrow">Power system</span><h2>EcoFlow</h2></div></div>${ecoFlowSection}</div>
+      ${equipmentPanels}</section>`;
 }
 
-function futureSystemCard(name, description) {
-  return `<article class="future-card"><div class="future-card__symbol">${escapeHtml(name === "UniFi" ? "U" : "O")}</div><div><h3>${escapeHtml(name)}</h3><p>${escapeHtml(description)}</p></div><span class="future-card__badge">Not connected</span></article>`;
+/** Render one inventory slot that opens its matching equipment tab. */
+function equipmentCard(item) {
+  const count = item.quantity > 1 ? `${item.quantity} units` : "1 unit";
+  return `<button class="equipment-slot" type="button" data-system-tab="${escapeHtml(item.kind)}"><span class="equipment-slot__icon">${escapeHtml(item.kind.slice(0, 1).toUpperCase())}</span><span class="equipment-slot__body"><strong>${escapeHtml(item.name)}</strong><small>${count} · Status integration pending</small></span><span class="equipment-slot__arrow" aria-hidden="true">↗</span></button>`;
+}
+
+/** Render individual placeholder cards without implying a live device connection. */
+function equipmentPanel(item) {
+  const units = Array.from({ length: item.quantity }, (_, index) => {
+    const title = item.quantity > 1 ? `${item.name} ${index + 1}` : item.name;
+    return `<article class="device-slot"><div class="device-slot__top"><span class="device-slot__icon">${escapeHtml(item.kind.slice(0, 1).toUpperCase())}</span><span class="state-pill state-pill--unknown"><span class="state-pill__dot"></span>Not connected</span></div><h3>${escapeHtml(title)}</h3><p>Model recorded · Live status integration not configured</p><button class="slot-action" type="button" disabled>Controls unavailable</button></article>`;
+  }).join("");
+  return `<div class="detail-tab-panel" data-system-panel="${escapeHtml(item.kind)}"><div class="section-heading"><div><span class="section-heading__eyebrow">Equipment slots</span><h2>${escapeHtml(item.name)}</h2></div><span class="section-heading__count">${item.quantity} ${item.quantity === 1 ? "device" : "devices"}</span></div><div class="device-slot-grid">${units}</div></div>`;
+}
+
+/** Show shared equipment separately from cart-owned equipment. */
+export function sharedSystemsView(layout) {
+  const systems = layout.sharedSystems || [];
+  return `<div class="page-heading"><div><p class="eyebrow">Shared video systems</p><h1>AJA routers</h1><p class="page-heading__sub">Shared routing equipment inventory and status framework</p></div><span class="page-tag">${systems.length} locations</span></div>
+    <div class="device-slot-grid">${systems.map((system) => `<article class="device-slot"><div class="device-slot__top"><span class="device-slot__icon">A</span><span class="state-pill state-pill--unknown"><span class="state-pill__dot"></span>Not connected</span></div><h3>${escapeHtml(system.location)} · ${escapeHtml(system.name)}</h3><p>Inventory slot recorded · Live status integration not configured</p><button class="slot-action" type="button" disabled>Controls unavailable</button></article>`).join("")}</div>`;
 }
 
 function ecoFlowDeviceCard(device, checkedAt, assignedCart) {

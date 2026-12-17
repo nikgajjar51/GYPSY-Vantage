@@ -1,6 +1,6 @@
 /* Application shell: load shared data, build navigation, and select a view. */
 import { loadCartLayout, loadEcoFlowSnapshot } from "./api.js";
-import { escapeHtml, overviewView, cartDetailView, ecoFlowView } from "./views.js";
+import { escapeHtml, overviewView, cartDetailView, ecoFlowView, sharedSystemsView } from "./views.js";
 
 const navRoot = document.querySelector("#sidebar-nav");
 const contentRoot = document.querySelector("#page-content");
@@ -22,18 +22,20 @@ function buildNavigation() {
     </a>
     <p class="nav-section-label">Carts</p>${cartLinks}
     <p class="nav-section-label nav-section-label--lower">Systems</p>
-    <a class="nav-link" data-route="#/ecoflow" href="#/ecoflow"><span class="nav-link__icon nav-link__icon--battery" aria-hidden="true">ϟ</span><span>EcoFlow</span></a>`;
+    <a class="nav-link" data-route="#/ecoflow" href="#/ecoflow"><span class="nav-link__icon nav-link__icon--battery" aria-hidden="true">ϟ</span><span>EcoFlow</span></a>
+    <a class="nav-link" data-route="#/system/aja" href="#/system/aja"><span class="nav-link__icon" aria-hidden="true">A</span><span>AJA routers</span></a>`;
 }
 
 function currentRoute() {
   const parts = window.location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
   if (parts[0] === "cart" && parts[1]) return { type: "cart", id: decodeURIComponent(parts[1]) };
   if (parts[0] === "ecoflow") return { type: "ecoflow" };
+  if (parts[0] === "system" && parts[1] === "aja") return { type: "aja" };
   return { type: "overview" };
 }
 
 function setActiveNavigation(route) {
-  const activeRoute = route.type === "cart" ? `#/cart/${encodeURIComponent(route.id)}` : route.type === "ecoflow" ? "#/ecoflow" : "#/";
+  const activeRoute = route.type === "cart" ? `#/cart/${encodeURIComponent(route.id)}` : route.type === "ecoflow" ? "#/ecoflow" : route.type === "aja" ? "#/system/aja" : "#/";
   navRoot.querySelectorAll("[data-route]").forEach((link) => {
     const active = link.dataset.route === activeRoute;
     link.classList.toggle("is-active", active);
@@ -70,6 +72,9 @@ function renderPage() {
   } else if (route.type === "ecoflow") {
     breadcrumb.textContent = "Systems / EcoFlow";
     contentRoot.innerHTML = ecoFlowView(cartLayout, snapshot);
+  } else if (route.type === "aja") {
+    breadcrumb.textContent = "Systems / AJA routers";
+    contentRoot.innerHTML = sharedSystemsView(cartLayout);
   } else {
     breadcrumb.textContent = "Village overview";
     contentRoot.innerHTML = overviewView(cartLayout, snapshot);
@@ -106,5 +111,21 @@ async function startApp() {
 }
 
 refreshButton.addEventListener("click", refreshData);
+// Delegate tab changes so freshly rendered cart pages need no per-button setup.
+contentRoot.addEventListener("click", (event) => {
+  const tabButton = event.target.closest("[data-system-tab]");
+  if (!tabButton) return;
+  const tabKey = tabButton.dataset.systemTab;
+  const section = tabButton.closest(".cart-systems");
+  if (!section) return;
+  section.querySelectorAll("[data-system-tab]").forEach((button) => {
+    const selected = button.dataset.systemTab === tabKey;
+    button.classList.toggle("is-active", selected);
+    button.setAttribute("aria-selected", String(selected));
+  });
+  section.querySelectorAll("[data-system-panel]").forEach((panel) => {
+    panel.classList.toggle("is-visible", panel.dataset.systemPanel === tabKey);
+  });
+});
 window.addEventListener("hashchange", renderPage);
 startApp();

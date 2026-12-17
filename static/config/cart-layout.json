@@ -5,6 +5,10 @@
       "name": "Sound A Cart",
       "category": "Sound",
       "slot": "A",
+      "equipment": [
+        { "id": "lectrosonics", "name": "Lectrosonics DSQD", "quantity": 6, "kind": "wireless" },
+        { "id": "unifi-switch", "name": "UniFi switch", "quantity": 1, "kind": "network" }
+      ],
       "ecoFlowNames": ["Sound A Cart", "SND A"]
     },
     {
@@ -12,6 +16,10 @@
       "name": "Sound B Cart",
       "category": "Sound",
       "slot": "B",
+      "equipment": [
+        { "id": "lectrosonics", "name": "Lectrosonics DSQD", "quantity": 6, "kind": "wireless" },
+        { "id": "unifi-switch", "name": "UniFi switch", "quantity": 1, "kind": "network" }
+      ],
       "ecoFlowNames": ["Sound B Cart", "SND B"]
     },
     {
@@ -19,6 +27,9 @@
       "name": "Video A Cart",
       "category": "Video",
       "slot": "A",
+      "equipment": [
+        { "id": "opengear", "name": "Opengear frame", "quantity": 1, "kind": "console" }
+      ],
       "ecoFlowNames": ["Video A Cart", "VDO A"]
     },
     {
@@ -26,6 +37,9 @@
       "name": "Video B Cart",
       "category": "Video",
       "slot": "B",
+      "equipment": [
+        { "id": "opengear", "name": "Opengear frame", "quantity": 1, "kind": "console" }
+      ],
       "ecoFlowNames": ["Video B Cart", "VDO B"]
     }
   ],
@@ -42,5 +56,9 @@
       "ecoFlowNames": ["Loader", "Loader Cart"],
       "ecoFlowNamePrefixes": ["Loader "]
     }
+  ],
+  "sharedSystems": [
+    { "id": "aja-dit", "name": "AJA 32×32 Router", "location": "DIT", "kind": "router" },
+    { "id": "aja-vtr", "name": "AJA 32×32 Router", "location": "VTR", "kind": "router" }
   ]
 }

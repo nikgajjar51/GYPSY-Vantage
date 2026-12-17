@@ -186,6 +186,30 @@ h1 { margin: 0; font-size: clamp(28px, 3.5vw, 38px); font-weight: 680; letter-sp
 .future-card p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
 .future-card__badge { margin-left: auto; color: #77857b; font-size: 9px; white-space: nowrap; }
 
+/* Cart equipment tabs and declared hardware slots. */
+.detail-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px; border: 1px solid var(--line-soft); border-radius: 11px; background: #131a15; }
+.detail-tab { flex: none; border: 1px solid transparent; border-radius: 8px; padding: 8px 12px; background: transparent; color: #9aa89e; font-size: 11px; font-weight: 700; }
+.detail-tab:hover { color: var(--text); }
+.detail-tab.is-active { border-color: #3b5133; background: #23301f; color: var(--green); }
+.detail-tab-panel { display: none; padding-top: 19px; }
+.detail-tab-panel.is-visible { display: block; }
+.cart-equipment-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.equipment-slot { display: flex; width: 100%; min-height: 76px; align-items: center; gap: 11px; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); color: var(--text); text-align: left; }
+.equipment-slot:hover { border-color: #526a47; background: var(--panel-raised); }
+.equipment-slot__icon, .device-slot__icon { display: grid; width: 35px; height: 35px; flex: none; place-items: center; border: 1px solid #354438; border-radius: 10px; background: #202a23; color: var(--green); font-size: 14px; font-weight: 800; }
+.equipment-slot__body { min-width: 0; flex: 1; }
+.equipment-slot__body strong, .equipment-slot__body small { display: block; }
+.equipment-slot__body strong { font-size: 12px; }
+.equipment-slot__body small { margin-top: 3px; color: var(--muted); font-size: 10px; }
+.equipment-slot__arrow { color: #809084; }
+.device-slot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+.device-slot { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.device-slot__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.device-slot h3 { margin: 13px 0 0; font-size: 13px; }
+.device-slot p { min-height: 32px; margin: 5px 0 13px; color: var(--muted); font-size: 10px; }
+.slot-action { width: 100%; border: 1px solid #343d36; border-radius: 7px; padding: 7px 9px; background: #1b211c; color: #78847b; font-size: 10px; font-weight: 700; }
+.slot-action:disabled { cursor: not-allowed; opacity: .75; }
+
 /* EcoFlow inventory: full device list stays on its dedicated page. */
 .equipment-list { display: grid; gap: 10px; }
 .equipment-card { padding: 15px 17px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
@@ -239,4 +263,10 @@ h1 { margin: 0; font-size: clamp(28px, 3.5vw, 38px); font-weight: 680; letter-sp
   .detail-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .future-grid { grid-template-columns: 1fr; }
   .equipment-card__readings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cart-equipment-grid { grid-template-columns: 1fr; }
+  .device-slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 420px) {
+  .device-slot-grid { grid-template-columns: 1fr; }
 }

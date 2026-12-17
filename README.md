@@ -20,6 +20,7 @@ static/
   js/app.js                    Hash routing and app lifecycle
   js/cart-model.js             Cart assignment and telemetry formatting
   js/views.js                  Overview, cart, and EcoFlow page rendering
+docs/windows-local-agent.md    Proposed Windows agent and cloud ingestion plan
 ```
 
 Keep EcoFlow signing and HTTP behavior in `services/ecoflow/client.py`, account response normalization in `services/ecoflow/devices.py`, cart aliases in `static/config/cart-layout.json`, and page rendering in the separated browser modules.
@@ -41,12 +42,16 @@ For local development, install `requirements.txt`, set the same variables in the
 ## Current interface
 
 - The home page shows four primary carts, grouped as Sound A/B and Video A/B.
-- Each cart summary shows overall EcoFlow state, remaining runtime when present, output power, and battery percentage. Selecting a cart opens its EcoFlow detail and future UniFi/Opengear placeholders.
+- Each cart summary shows overall EcoFlow state, remaining runtime when present, output power, and battery percentage. Selecting a cart opens tabs for EcoFlow and that cart's equipment slots.
+- Cart detail pages include inventory slots and tabs: each Sound cart has six Lectrosonics DSQD slots and one UniFi switch; each Video cart has one Opengear frame. AJA routers have a shared page for DIT and VTR.
+- Non-EcoFlow equipment is inventory-only for now. Its cards show that live integration is not connected, and control buttons are disabled; exact models and supported interfaces must be verified before adding live status or controls.
 - The EcoFlow page lists every device returned by the account API.
 - Comms Cart and Loader devices appear in the collapsed home-page section only while offline.
 - Cart assignments use exact account device names and configured prefixes in `static/config/cart-layout.json`. The starter aliases are assumptions; edit them to match the names shown in your EcoFlow account.
 - The UI displays a metric only when a configured payload key is present. Field aliases still need validation against actual DELTA 2 Max and DELTA 3 responses.
 - Manual refresh only. No controls, history storage, background polling, local Windows agent, or login yet.
+
+The planned Windows agent and its cloud/database prerequisites are described in `docs/windows-local-agent.md`.
 
 ## API
 
