@@ -16,6 +16,11 @@
 - [x] Add shared DIT and VTR AJA 32×32 router inventory page.
 - [x] Add one Duoscope monitor slot to each Video cart and shared Leader/OUT monitor slots by room.
 - [x] Add a dedicated Monitors inventory page and monitor tabs for Video carts.
+- [ ] Polish and verify the dashboard's mobile-friendly layout across phone and tablet sizes.
+- [ ] Refine each home cart puck to prioritize EcoFlow battery %, estimated runtime, and output watts; show input watts when charging.
+- [ ] Add a compact equipment-health summary to each puck (Sound: DSQD count and UniFi state; Video: Opengear and Duoscope state), plus overall state and last successful update time.
+- [ ] Derive cart state from the worst confirmed device state and freshness; label runtime as an estimate and show unavailable/stale data honestly.
+- [ ] Keep detailed input/output readings and per-device diagnostics inside the cart detail tabs; keep shared AJA DIT/VTR routers on the shared systems page unless assigned to a cart.
 - [ ] Confirm exact hardware models, firmware, and supported read-only interfaces before implementing live status or controls.
 
 ## Later milestones
@@ -34,3 +39,11 @@
 - Comms Cart and Loader appear in the collapsed section only when offline.
 - This milestone is read-only and cloud-hosted. The local agent will run on Windows when that later milestone begins.
 - EcoFlow units and telemetry fields vary; unknown readings must remain unavailable rather than being guessed.
+- Suggested cart-summary priority: EcoFlow battery percentage, estimated runtime, and output watts; show input watts when charging. Include a compact gear-health summary, overall state, and last successful update. Detail pages hold the deeper readings.
+- Sound cart gear summary should eventually cover six DSQD receivers and UniFi switch health. Video cart summary should cover Opengear and Duoscope health. Do not show fabricated device status before integrations exist.
+- Overall cart health should reflect the least healthy confirmed component and data freshness; stale and unavailable readings must be visually distinct from healthy/live readings.
+- The intended mobile experience is a responsive, touch-friendly dashboard, not just a scaled desktop layout; validate navigation, cart pucks, equipment tabs, and detail grids on small screens.
+- Discovery should be layered and allowlisted: known inventory/serials, controller and DHCP records, LLDP/managed-switch data, supported vendor APIs or SNMP, optional link-local service discovery, then narrow authorized reachability checks. MAC and IP are mutable network observations, not permanent asset identity; discovery proposes candidates for human confirmation.
+- The Windows agent should run locally on the production LAN and send telemetry outbound over HTTPS. Vercel needs authenticated ingestion plus durable storage before accepting that data. Agent monitoring is read-only until device-specific control is separately designed and reviewed.
+- Monitor inventory: one Duoscope on each Video cart; one Leader monitor in DIT and one in Sound; two OUT monitors in each of VTR and DIT; one OUT monitor in Engineering/Loader. Exact monitor models remain unknown.
+- Shared AJA routers are one 32×32 unit at DIT and one at VTR; keep them outside cart summaries unless a cart assignment is later confirmed.
