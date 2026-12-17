@@ -16,6 +16,8 @@ def _normalize_device(device: dict) -> dict:
     online_value = device.get("online")
     online = str(online_value).lower() in {"1", "true", "online"}
     result = {
+        # Keep the account's exact name separate from the friendly fallback label.
+        "accountName": device.get("deviceName") or "",
         "name": device.get("deviceName") or device.get("productName") or "EcoFlow device",
         "model": device.get("productName") or device.get("deviceType") or "EcoFlow",
         # The page only needs a recognizable suffix; keep full serials server-side.

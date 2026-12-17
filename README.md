@@ -1,26 +1,30 @@
 # GYPSY Vantage
 
-A read only EcoFlow status page for devices linked to one EcoFlow developer account. The FastAPI server calls EcoFlow's legacy IoT Open API; the browser never receives EcoFlow API keys. The page lists all devices returned by the account's device-list endpoint and attempts to load telemetry for each one.
+Read-only, cloud-hosted status dashboard for EcoFlow devices connected to one EcoFlow developer account. The FastAPI service calls EcoFlow's legacy IoT Open API. Credentials stay on the server; the browser receives device status and telemetry only.
 
 ## Project layout
 
 ```text
 app.py                         Vercel entry point
 api/
-  main.py                      FastAPI app and page routes
+  main.py                      FastAPI setup and static page route
   routes/devices.py            Browser-facing device endpoint
 services/ecoflow/
   client.py                    Legacy API signing and HTTP requests
   devices.py                   Device list and response normalization
 static/
-  index.html                   Page structure
-  css/status.css               Page styling
-  js/status.js                 Fetching and rendering
+  index.html                   Application shell
+  config/cart-layout.json      Editable EcoFlow-name-to-cart mapping
+  css/status.css               Responsive dashboard styling
+  js/api.js                    Browser API/config loading
+  js/app.js                    Hash routing and app lifecycle
+  js/cart-model.js             Cart assignment and telemetry formatting
+  js/views.js                  Overview, cart, and EcoFlow page rendering
 ```
 
-Keep provider signing in `services/ecoflow/client.py`, provider response handling in `services/ecoflow/devices.py`, and browser behavior in `static/js/status.js`. Add device-specific metric aliases only after checking the actual quota payload for that model.
+Keep EcoFlow signing and HTTP behavior in `services/ecoflow/client.py`, account response normalization in `services/ecoflow/devices.py`, cart aliases in `static/config/cart-layout.json`, and page rendering in the separated browser modules.
 
-## Configure
+## Configure and run
 
 Set these environment variables in Vercel under **Project Settings → Environment Variables**:
 
@@ -30,21 +34,23 @@ Set these environment variables in Vercel under **Project Settings → Environme
 | `ECOFLOW_SECRET_KEY` | Yes | Matching Secret Key |
 | `ECOFLOW_API_HOST` | No | `api.ecoflow.com` (default) or `api-e.ecoflow.com` for EU-issued keys |
 
-Set EcoFlow credentials for the deployment environment you are using (Preview or Production) and redeploy. Never commit real EcoFlow keys or put them in browser code. This temporary status page has no login, so anyone with its URL can view device telemetry.
+Set credentials in the deployment environment you use (Preview or Production), then redeploy. Never commit keys or put them in browser code. This dashboard currently has no login, so anyone with its URL can see device telemetry.
 
-For local development, install `requirements.txt`, set the same variables in the shell, then run `python -m uvicorn app:app --reload` and open `http://127.0.0.1:8000`. Do not open `static/index.html` directly: its API request needs the FastAPI server. Do not create or commit a real `.env` file.
+For local development, install `requirements.txt`, set the same variables in the shell, then run `python -m uvicorn app:app --reload` and open `http://127.0.0.1:8000`. Do not open `static/index.html` directly: API requests require the FastAPI server. Do not commit a real `.env` file.
 
-## Current scope
+## Current interface
 
-- Lists all EcoFlow devices linked to the API key.
-- Shows the API-reported online/offline status and serial suffix.
-- Reads each device's latest quota payload and displays common battery, input, output, and solar readings when the payload has a recognized field.
-- Manual refresh only. No device controls, history storage, background polling, or login yet.
-- Unknown device metric names are not guessed; those devices remain listed and show a note until their telemetry fields are mapped.
+- The home page shows four primary carts, grouped as Sound A/B and Video A/B.
+- Each cart summary shows overall EcoFlow state, remaining runtime when present, output power, and battery percentage. Selecting a cart opens its EcoFlow detail and future UniFi/Opengear placeholders.
+- The EcoFlow page lists every device returned by the account API.
+- Comms Cart and Loader devices appear in the collapsed home-page section only while offline.
+- Cart assignments use exact account device names and configured prefixes in `static/config/cart-layout.json`. The starter aliases are assumptions; edit them to match the names shown in your EcoFlow account.
+- The UI displays a metric only when a configured payload key is present. Field aliases still need validation against actual DELTA 2 Max and DELTA 3 responses.
+- Manual refresh only. No controls, history storage, background polling, local Windows agent, or login yet.
 
 ## API
 
-- `GET /` — status page.
-- `GET /api/devices` — device list with current telemetry and check time.
+- `GET /` — dashboard.
+- `GET /api/devices` — account device list, latest telemetry, and check time.
 
-The device endpoints use the account's legacy signed API. EcoFlow V3 credentials and V3 endpoints are a separate integration path.
+The current endpoints use EcoFlow's legacy signed API. V3 credentials and endpoints are a separate integration path.
