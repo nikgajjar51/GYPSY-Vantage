@@ -1,5 +1,5 @@
 /* Presentation helpers create separate overview, cart, and EcoFlow views. */
-import { deviceState, devicesForCart, formatReading, metricSpec, metricValue, timeLabel } from "./cart-model.js";
+import { deviceState, devicesForCart, formatReading, metricSpec, metricValue, runtimeReading, timeLabel } from "./cart-model.js";
 
 export function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -18,9 +18,11 @@ function statusPill(device) {
 
 function puckMetric(device, metricId, compact = false) {
   const spec = metricSpec(metricId);
-  const value = formatReading(metricValue(device, metricId), metricId);
+  const runtime = metricId === "runtime" && device ? runtimeReading(device) : null;
+  const label = runtime?.label || spec.label;
+  const value = runtime?.value || formatReading(metricValue(device, metricId), metricId);
   return `<div class="puck-metric${compact ? " puck-metric--compact" : ""}">
-    <span class="puck-metric__label">${escapeHtml(spec.label)}</span>
+    <span class="puck-metric__label">${escapeHtml(label)}</span>
     <strong class="puck-metric__value">${escapeHtml(value)}</strong>
   </div>`;
 }
@@ -85,7 +87,10 @@ function detailedDevice(device, checkedAt) {
   const metrics = ["battery", "runtime", "input", "output", "solar"];
   return `<article class="detail-device">
     <div class="detail-device__header"><div><p class="detail-device__eyebrow">EcoFlow power</p><h3>${escapeHtml(device.name)}</h3><p class="detail-device__model">${escapeHtml(device.model)} · Serial •••${escapeHtml(device.serialSuffix)}</p></div>${statusPill(device)}</div>
-    <div class="detail-metrics">${metrics.map((metricId) => `<div class="detail-metric"><span>${escapeHtml(metricSpec(metricId).label)}</span><strong>${escapeHtml(formatReading(metricValue(device, metricId), metricId))}</strong></div>`).join("")}</div>
+    <div class="detail-metrics">${metrics.map((metricId) => {
+      const runtime = metricId === "runtime" ? runtimeReading(device) : null;
+      return `<div class="detail-metric"><span>${escapeHtml(runtime?.label || metricSpec(metricId).label)}</span><strong>${escapeHtml(runtime?.value || formatReading(metricValue(device, metricId), metricId))}</strong></div>`;
+    }).join("")}</div>
     ${device.telemetryError ? `<p class="inline-error">${escapeHtml(device.telemetryError)}</p>` : ""}
     <p class="freshness">Last checked ${escapeHtml(timeLabel(checkedAt))}</p>
   </article>`;
@@ -98,10 +103,11 @@ export function cartDetailView(cart, devices, snapshot) {
     : `<div class="empty-card"><span class="empty-card__icon">⌁</span><h3>No EcoFlow match yet</h3><p>Add the exact account device name to this cart in <code>static/config/cart-layout.json</code>.</p></div>`;
   const tabs = ["Overview", "Power", ...new Set((cart.equipment || []).map((item) => item.kind))];
   const tabLabels = { lectrosonics: "Lectrosonics", network: "UniFi", opengear: "Opengear", monitor: "Monitor", router: "Routing" };
+  const tabMarks = { overview: "GV", power: "EF", lectrosonics: "L", network: "U", opengear: "OG", monitor: "D", router: "AJA" };
   const tabButtons = tabs.map((tab, index) => {
     const label = tabLabels[tab] || tab;
     const key = tab.toLowerCase();
-    return `<button class="detail-tab${index === 0 ? " is-active" : ""}" type="button" role="tab" aria-selected="${index === 0}" data-system-tab="${escapeHtml(key)}">${escapeHtml(label)}</button>`;
+    return `<button class="detail-tab${index === 0 ? " is-active" : ""}" type="button" role="tab" aria-selected="${index === 0}" data-system-tab="${escapeHtml(key)}"><span class="brand-logo brand-logo--${escapeHtml(key)}" aria-hidden="true">${tabMarks[key] || escapeHtml(label.slice(0, 2))}</span><span>${escapeHtml(label)}</span></button>`;
   }).join("");
   const equipmentPanels = (cart.equipment || []).map((item) => equipmentPanel(item)).join("");
   return `<div class="page-heading"><div><p class="eyebrow">${escapeHtml(cart.category)} cart · Slot ${escapeHtml(cart.slot)}</p><h1>${escapeHtml(cart.name)}</h1><p class="page-heading__sub">Equipment and connection status for this cart</p></div><span class="page-tag">Cart detail</span></div>
@@ -141,8 +147,9 @@ export function monitorSystemsView(layout) {
 }
 
 function ecoFlowDeviceCard(device, checkedAt, assignedCart) {
+  const runtime = runtimeReading(device);
   return `<article class="equipment-card"><div class="equipment-card__header"><div><p class="detail-device__eyebrow">${escapeHtml(device.model)}</p><h3>${escapeHtml(device.name)}</h3></div>${statusPill(device)}</div>
-    <div class="equipment-card__readings">${["battery", "runtime", "input", "output"].map((metricId) => `<span><small>${escapeHtml(metricSpec(metricId).label)}</small><strong>${escapeHtml(formatReading(metricValue(device, metricId), metricId))}</strong></span>`).join("")}</div>
+    <div class="equipment-card__readings">${["battery", "runtime", "input", "output"].map((metricId) => `<span><small>${escapeHtml(metricId === "runtime" ? runtime.label : metricSpec(metricId).label)}</small><strong>${escapeHtml(metricId === "runtime" ? runtime.value : formatReading(metricValue(device, metricId), metricId))}</strong></span>`).join("")}</div>
     <div class="equipment-card__footer"><span>Serial •••${escapeHtml(device.serialSuffix)}</span><span>${assignedCart ? `Assigned · ${escapeHtml(assignedCart)}` : "Unassigned"}</span><span>Checked ${escapeHtml(timeLabel(checkedAt))}</span></div>
     ${device.telemetryError ? `<p class="inline-error">${escapeHtml(device.telemetryError)}</p>` : ""}</article>`;
 }

@@ -22,9 +22,9 @@ function buildNavigation() {
     </a>
     <p class="nav-section-label">Carts</p>${cartLinks}
     <p class="nav-section-label nav-section-label--lower">Systems</p>
-    <a class="nav-link" data-route="#/ecoflow" href="#/ecoflow"><span class="nav-link__icon nav-link__icon--battery" aria-hidden="true">ϟ</span><span>EcoFlow</span></a>
-    <a class="nav-link" data-route="#/system/aja" href="#/system/aja"><span class="nav-link__icon" aria-hidden="true">A</span><span>AJA routers</span></a>
-    <a class="nav-link" data-route="#/system/monitors" href="#/system/monitors"><span class="nav-link__icon" aria-hidden="true">M</span><span>Monitors</span></a>`;
+    <a class="nav-link" data-route="#/ecoflow" href="#/ecoflow"><span class="brand-logo brand-logo--power" aria-hidden="true">EF</span><span>EcoFlow</span></a>
+    <a class="nav-link" data-route="#/system/aja" href="#/system/aja"><span class="brand-logo brand-logo--router" aria-hidden="true">AJA</span><span>AJA routers</span></a>
+    <a class="nav-link" data-route="#/system/monitors" href="#/system/monitors"><span class="brand-logo brand-logo--monitor" aria-hidden="true">D</span><span>Monitors</span></a>`;
 }
 
 function currentRoute() {

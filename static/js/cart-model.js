@@ -85,16 +85,47 @@ export function formatReading(value, metricId) {
   return `${rounded} ${spec.unit}`;
 }
 
+/** EcoFlow's remaining-time field changes meaning with power direction. */
+export function runtimeReading(device) {
+  const battery = getMetric(device, "battery");
+  const input = getMetric(device, "input");
+  const output = getMetric(device, "output");
+  const runtime = getMetric(device, "runtime");
+
+  if (input !== null && input > 0 && output !== null && output > 0) {
+    const balanced = Math.abs(input - output) <= Math.max(20, Math.max(input, output) * 0.05);
+    if (balanced) return { label: "Power mode", value: "Bypass" };
+  }
+  if (battery !== null && battery >= 99.5 && input !== null && output !== null && output > 0 && input >= output) {
+    return { label: "Power mode", value: "Bypass" };
+  }
+  if (input !== null && input > 0 && (output === null || input >= output)) {
+    if (battery !== null && battery >= 99.5) return { label: "Charge status", value: "Full" };
+    return { label: "Time to full", value: formatReading(runtime, "runtime") };
+  }
+  if (runtime === null) return { label: "Remaining runtime", value: "—" };
+  if (output !== null && output > 0 && (input === null || output > input)) {
+    return { label: "Remaining runtime", value: formatReading(runtime, "runtime") };
+  }
+  return { label: "Remaining runtime", value: formatReading(runtime, "runtime") };
+}
+
 /** Derive a plain operational summary from online status and live power readings. */
 export function deviceState(device) {
   if (!device.online) return { label: "Offline", tone: "offline" };
   if (device.telemetryError) return { label: "Readings unavailable", tone: "warning" };
   const input = getMetric(device, "input");
   const output = getMetric(device, "output");
+  const battery = getMetric(device, "battery");
   if (input !== null && input > 0 && output !== null && output > 0) {
-    return { label: "Charging + output", tone: "active" };
+    const balanced = Math.abs(input - output) <= Math.max(20, Math.max(input, output) * 0.05);
+    if (balanced || (battery !== null && battery >= 99.5 && input >= output)) {
+      return { label: "Bypass mode · input feeds cart", tone: "active" };
+    }
+    if (input > output) return { label: "Charging while powering cart", tone: "active" };
+    return { label: "Battery assisting cart power", tone: "active" };
   }
-  if (output !== null && output > 0) return { label: "Powering loads", tone: "active" };
+  if (output !== null && output > 0) return { label: "Powering cart equipment", tone: "active" };
   if (input !== null && input > 0) return { label: "Charging", tone: "charging" };
   if (input === 0 && output === 0) return { label: "Idle", tone: "online" };
   return { label: "Online", tone: "online" };
