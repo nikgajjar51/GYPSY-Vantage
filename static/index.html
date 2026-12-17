@@ -3,25 +3,33 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#111714">
-    <title>GYPSY Vantage · EcoFlow</title>
+    <meta name="theme-color" content="#101511">
+    <title>GYPSY Vantage</title>
     <link rel="stylesheet" href="/static/css/status.css">
-    <script src="/static/js/status.js" defer></script>
+    <script type="module" src="/static/js/app.js"></script>
   </head>
   <body>
-    <main class="page">
-      <header class="page-header">
-        <div>
-          <p class="eyebrow">GYPSY Vantage</p>
-          <h1>EcoFlow status</h1>
-          <p class="subtitle">Devices linked to your EcoFlow account</p>
-        </div>
-        <button class="refresh-button" id="refresh" type="button">Refresh</button>
-      </header>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#/" aria-label="GYPSY Vantage home">
+          <span class="brand__mark" aria-hidden="true">G</span>
+          <span><strong>GYPSY</strong><small>VANTAGE</small></span>
+        </a>
+        <nav class="sidebar-nav" id="sidebar-nav"></nav>
+        <div class="sidebar-footer"><span class="live-dot"></span> Production systems</div>
+      </aside>
 
-      <section class="summary" id="summary" aria-label="Device counts" hidden></section>
-      <p class="message" id="message" role="status">Loading EcoFlow devices…</p>
-      <section class="device-grid" id="devices" aria-label="EcoFlow devices" aria-live="polite"></section>
-    </main>
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs" id="breadcrumbs">Village overview</div>
+          <button class="refresh-button" id="refresh" type="button">
+            <span aria-hidden="true">↻</span> Refresh
+          </button>
+        </header>
+        <div class="page-content" id="page-content" aria-live="polite">
+          <p class="message">Loading cart status…</p>
+        </div>
+      </main>
+    </div>
   </body>
 </html>

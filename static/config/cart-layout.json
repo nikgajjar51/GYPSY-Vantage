@@ -1,0 +1,46 @@
+{
+  "primaryCarts": [
+    {
+      "id": "sound-a",
+      "name": "Sound A Cart",
+      "category": "Sound",
+      "slot": "A",
+      "ecoFlowNames": ["Sound A Cart", "SND A"]
+    },
+    {
+      "id": "sound-b",
+      "name": "Sound B Cart",
+      "category": "Sound",
+      "slot": "B",
+      "ecoFlowNames": ["Sound B Cart", "SND B"]
+    },
+    {
+      "id": "video-a",
+      "name": "Video A Cart",
+      "category": "Video",
+      "slot": "A",
+      "ecoFlowNames": ["Video A Cart", "VDO A"]
+    },
+    {
+      "id": "video-b",
+      "name": "Video B Cart",
+      "category": "Video",
+      "slot": "B",
+      "ecoFlowNames": ["Video B Cart", "VDO B"]
+    }
+  ],
+  "offlineOnlyCarts": [
+    {
+      "id": "comms",
+      "name": "Comms Cart",
+      "ecoFlowNames": ["Comms Cart"],
+      "ecoFlowNamePrefixes": ["Comms "]
+    },
+    {
+      "id": "loader",
+      "name": "Loader",
+      "ecoFlowNames": ["Loader", "Loader Cart"],
+      "ecoFlowNamePrefixes": ["Loader "]
+    }
+  ]
+}

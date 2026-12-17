@@ -17,13 +17,19 @@ This file is the durable project overview for Claude and other coding assistants
 
 ## Current repository state
 
-The repository now contains a small read-only EcoFlow status page. `app.py` is the Vercel entry point; `api/` contains FastAPI routes; `services/ecoflow/` signs requests to the legacy IoT Open API and normalizes account devices; `static/` holds the HTML, CSS, and browser JavaScript. EcoFlow credentials are configured as server environment variables. The page supports manual refresh and does not write device settings or persist history. Dashboard login is deliberately deferred for this milestone; until added, the public URL exposes device telemetry. `vercel-demo/` remains an empty experiment folder, not production architecture.
+The repository currently contains a read-only EcoFlow dashboard. `app.py` is the Vercel entry point; `api/` contains FastAPI routes; `services/ecoflow/` signs requests to the legacy IoT Open API and normalizes account devices; `static/` holds the HTML, CSS, configuration, and modular browser JavaScript. EcoFlow credentials are configured as server environment variables. The interface has a four-cart Sound/Video overview, per-cart detail routes, a separate EcoFlow inventory page, and an offline-only collapsed section for matched Comms/Loader devices. The account-name aliases in `static/config/cart-layout.json` are starter assumptions and must be reconciled with the real account. Telemetry field aliases still require validation against actual device payloads. The app supports manual refresh and does not write device settings or persist history. Dashboard login is deliberately deferred; until added, the public URL exposes device telemetry. `vercel-demo/` remains an empty experiment folder, not production architecture.
 
 ## Confirmed user requirements
 
 - **Current milestone:** build a read-only EcoFlow status dashboard hosted on Vercel. For now, it calls EcoFlow's cloud API directly; no local agent or device controls are part of this milestone. The local agent, when added, will run on Windows.
 - Use the user's existing EcoFlow Access Key / Secret Key for the initial dashboard unless compatibility checks show a specific need to migrate to the newer V3 API. Keep both credentials server-side.
 - **Authentication is deferred:** the current dashboard has no username or password. Add access control before broad sharing or operational use.
+- **Home page:** show exactly four primary cart overviews, grouped under Sound and Video with A/B carts in each group. Use the full names **Sound A Cart**, **Sound B Cart**, **Video A Cart**, and **Video B Cart** in the UI; expand legacy labels such as `SND A` and `VDO B` instead of showing abbreviations.
+- **Cart assignment:** match EcoFlow units to cart slots using their EcoFlow account device names. Keep the matching rule explicit and configurable; do not assign devices from model names or telemetry guesses.
+- **Cart puck:** summarize each primary cart with an overall state, remaining runtime when supported, output watts, and battery percentage. Clicking a cart opens its detailed view with EcoFlow readings such as input/output power, freshness, and device errors.
+- **Offline secondary carts:** put Comms Cart and Loader devices in a collapsed offline section below the four primary carts, and show them there only while offline. They do not appear on the four-cart home overview while online.
+- **Navigation:** add side navigation for each cart's detail view and a separate EcoFlow page for the EcoFlow-specific device view. Leave clear extension points for future UniFi and Opengear status on each cart; those integrations are not part of this UI milestone.
+- Metric aliases, especially runtime remaining and DELTA 3 fields, must be verified from actual API payloads before display. Unknown or stale data must not be presented as current.
 - EcoFlow telemetry should use the local device path whenever the local host can reach the device. If the local path is unreachable, use EcoFlow's cloud path when that model/account supports it. This is a local-first fallback policy, not a guarantee that every EcoFlow model supports both paths.
 - The user wants both Claude and Codex to audit each other's work, and to audit the user's own contributions as needed. Apply extra scrutiny to major changes and code that could cause serious breakage, data loss, security exposure, or unsafe equipment behavior.
 
@@ -119,6 +125,7 @@ Do not guess an API refresh interval. Respect documented vendor limits and measu
 ## Open architecture decisions
 
 - Exact EcoFlow models and their supported local/cloud integration methods.
+- Exact EcoFlow account device names for the four carts, Comms Cart, and Loader devices, and the verified telemetry fields each model returns.
 - Which local and EcoFlow cloud paths are actually supported by each installed model/account, and what credentials, permissions, latency, and rate limits apply.
 - Whether the first milestone is strictly monitoring or includes remote control; if control is included, which individual operations are in scope.
 - How the future Windows local agent will be installed and updated.
