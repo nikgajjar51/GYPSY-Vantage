@@ -6,7 +6,7 @@
       "category": "Sound",
       "slot": "A",
       "equipment": [
-        { "id": "lectrosonics", "name": "Lectrosonics DSQD", "quantity": 6, "kind": "wireless" },
+        { "id": "lectrosonics", "name": "Lectrosonics DSQD", "quantity": 6, "kind": "lectrosonics" },
         { "id": "unifi-switch", "name": "UniFi switch", "quantity": 1, "kind": "network" }
       ],
       "ecoFlowNames": ["Sound A Cart", "SND A"]
@@ -17,7 +17,7 @@
       "category": "Sound",
       "slot": "B",
       "equipment": [
-        { "id": "lectrosonics", "name": "Lectrosonics DSQD", "quantity": 6, "kind": "wireless" },
+        { "id": "lectrosonics", "name": "Lectrosonics DSQD", "quantity": 6, "kind": "lectrosonics" },
         { "id": "unifi-switch", "name": "UniFi switch", "quantity": 1, "kind": "network" }
       ],
       "ecoFlowNames": ["Sound B Cart", "SND B"]
@@ -28,7 +28,8 @@
       "category": "Video",
       "slot": "A",
       "equipment": [
-        { "id": "opengear", "name": "Opengear frame", "quantity": 1, "kind": "console" }
+        { "id": "opengear", "name": "Opengear frame", "quantity": 1, "kind": "opengear" },
+        { "id": "duoscope", "name": "Duoscope monitor", "quantity": 1, "kind": "monitor" }
       ],
       "ecoFlowNames": ["Video A Cart", "VDO A"]
     },
@@ -38,7 +39,8 @@
       "category": "Video",
       "slot": "B",
       "equipment": [
-        { "id": "opengear", "name": "Opengear frame", "quantity": 1, "kind": "console" }
+        { "id": "opengear", "name": "Opengear frame", "quantity": 1, "kind": "opengear" },
+        { "id": "duoscope", "name": "Duoscope monitor", "quantity": 1, "kind": "monitor" }
       ],
       "ecoFlowNames": ["Video B Cart", "VDO B"]
     }
@@ -60,5 +62,12 @@
   "sharedSystems": [
     { "id": "aja-dit", "name": "AJA 32×32 Router", "location": "DIT", "kind": "router" },
     { "id": "aja-vtr", "name": "AJA 32×32 Router", "location": "VTR", "kind": "router" }
+  ],
+  "monitorSystems": [
+    { "id": "leader-dit", "name": "Leader monitor", "location": "DIT booth", "quantity": 1 },
+    { "id": "leader-sound", "name": "Leader monitor", "location": "Sound booth", "quantity": 1 },
+    { "id": "out-vtr", "name": "OUT monitor", "location": "VTR", "quantity": 2 },
+    { "id": "out-dit", "name": "OUT monitor", "location": "DIT booth", "quantity": 2 },
+    { "id": "out-engineering", "name": "OUT monitor", "location": "Engineering / Loader room", "quantity": 1 }
   ]
 }

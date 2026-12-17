@@ -97,7 +97,7 @@ export function cartDetailView(cart, devices, snapshot) {
     ? matched.map((device) => detailedDevice(device, snapshot.checkedAt)).join("")
     : `<div class="empty-card"><span class="empty-card__icon">⌁</span><h3>No EcoFlow match yet</h3><p>Add the exact account device name to this cart in <code>static/config/cart-layout.json</code>.</p></div>`;
   const tabs = ["Overview", "Power", ...new Set((cart.equipment || []).map((item) => item.kind))];
-  const tabLabels = { wireless: "Wireless", network: "Network", console: "Opengear", router: "Routing" };
+  const tabLabels = { lectrosonics: "Lectrosonics", network: "UniFi", opengear: "Opengear", monitor: "Monitor", router: "Routing" };
   const tabButtons = tabs.map((tab, index) => {
     const label = tabLabels[tab] || tab;
     const key = tab.toLowerCase();
@@ -131,6 +131,13 @@ export function sharedSystemsView(layout) {
   const systems = layout.sharedSystems || [];
   return `<div class="page-heading"><div><p class="eyebrow">Shared video systems</p><h1>AJA routers</h1><p class="page-heading__sub">Shared routing equipment inventory and status framework</p></div><span class="page-tag">${systems.length} locations</span></div>
     <div class="device-slot-grid">${systems.map((system) => `<article class="device-slot"><div class="device-slot__top"><span class="device-slot__icon">A</span><span class="state-pill state-pill--unknown"><span class="state-pill__dot"></span>Not connected</span></div><h3>${escapeHtml(system.location)} · ${escapeHtml(system.name)}</h3><p>Inventory slot recorded · Live status integration not configured</p><button class="slot-action" type="button" disabled>Controls unavailable</button></article>`).join("")}</div>`;
+}
+
+/** Show the monitor inventory by room, keeping the cart Duoscopes on their carts. */
+export function monitorSystemsView(layout) {
+  const systems = layout.monitorSystems || [];
+  return `<div class="page-heading"><div><p class="eyebrow">Video monitoring</p><h1>Monitors</h1><p class="page-heading__sub">Shared monitor inventory by production location</p></div><span class="page-tag">${systems.reduce((sum, item) => sum + item.quantity, 0)} units</span></div>
+    <div class="device-slot-grid">${systems.map((system) => Array.from({ length: system.quantity }, (_, index) => `<article class="device-slot"><div class="device-slot__top"><span class="device-slot__icon">M</span><span class="state-pill state-pill--unknown"><span class="state-pill__dot"></span>Not connected</span></div><h3>${escapeHtml(system.location)} · ${escapeHtml(system.name)}${system.quantity > 1 ? ` ${index + 1}` : ""}</h3><p>Inventory slot recorded · Live status integration not configured</p><button class="slot-action" type="button" disabled>Controls unavailable</button></article>`).join("")).join("")}</div>`;
 }
 
 function ecoFlowDeviceCard(device, checkedAt, assignedCart) {

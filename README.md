@@ -43,7 +43,7 @@ For local development, install `requirements.txt`, set the same variables in the
 
 - The home page shows four primary carts, grouped as Sound A/B and Video A/B.
 - Each cart summary shows overall EcoFlow state, remaining runtime when present, output power, and battery percentage. Selecting a cart opens tabs for EcoFlow and that cart's equipment slots.
-- Cart detail pages include inventory slots and tabs: each Sound cart has six Lectrosonics DSQD slots and one UniFi switch; each Video cart has one Opengear frame. AJA routers have a shared page for DIT and VTR.
+- Cart detail pages include inventory slots and tabs: each Sound cart has six Lectrosonics DSQD slots and one UniFi switch; each Video cart has one Opengear frame and one Duoscope monitor. Shared pages list two AJA routers (DIT and VTR) and the Leader/OUT monitors by room.
 - Non-EcoFlow equipment is inventory-only for now. Its cards show that live integration is not connected, and control buttons are disabled; exact models and supported interfaces must be verified before adding live status or controls.
 - The EcoFlow page lists every device returned by the account API.
 - Comms Cart and Loader devices appear in the collapsed home-page section only while offline.

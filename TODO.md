@@ -14,6 +14,8 @@
 - [ ] Verify the dashboard against a live deployment/account and confirm all four cart assignments.
 - [x] Add per-cart equipment slots and Overview/Power/system tabs for Lectrosonics, UniFi, and Opengear.
 - [x] Add shared DIT and VTR AJA 32×32 router inventory page.
+- [x] Add one Duoscope monitor slot to each Video cart and shared Leader/OUT monitor slots by room.
+- [x] Add a dedicated Monitors inventory page and monitor tabs for Video carts.
 - [ ] Confirm exact hardware models, firmware, and supported read-only interfaces before implementing live status or controls.
 
 ## Later milestones
@@ -21,6 +23,7 @@
 - [ ] Revisit dashboard authentication before broad sharing or operational use.
 - [ ] Design and build the Windows local agent and its secure cloud connection (plan: `docs/windows-local-agent.md`).
 - [ ] Add authenticated telemetry ingestion and durable storage before connecting Windows agent data to the Vercel dashboard.
+- [x] Document a layered local discovery plan using confirmed inventory, controller/DHCP data, LLDP, vendor APIs/SNMP, service discovery, and tightly scoped active checks.
 - [ ] Add UniFi and Opengear adapters after confirming the specific equipment and read-only status sources.
 - [ ] Define freshness thresholds and safe polling cadence from the supported API limits and observed behavior.
 

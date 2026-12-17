@@ -1,6 +1,6 @@
 /* Application shell: load shared data, build navigation, and select a view. */
 import { loadCartLayout, loadEcoFlowSnapshot } from "./api.js";
-import { escapeHtml, overviewView, cartDetailView, ecoFlowView, sharedSystemsView } from "./views.js";
+import { escapeHtml, overviewView, cartDetailView, ecoFlowView, sharedSystemsView, monitorSystemsView } from "./views.js";
 
 const navRoot = document.querySelector("#sidebar-nav");
 const contentRoot = document.querySelector("#page-content");
@@ -23,7 +23,8 @@ function buildNavigation() {
     <p class="nav-section-label">Carts</p>${cartLinks}
     <p class="nav-section-label nav-section-label--lower">Systems</p>
     <a class="nav-link" data-route="#/ecoflow" href="#/ecoflow"><span class="nav-link__icon nav-link__icon--battery" aria-hidden="true">ϟ</span><span>EcoFlow</span></a>
-    <a class="nav-link" data-route="#/system/aja" href="#/system/aja"><span class="nav-link__icon" aria-hidden="true">A</span><span>AJA routers</span></a>`;
+    <a class="nav-link" data-route="#/system/aja" href="#/system/aja"><span class="nav-link__icon" aria-hidden="true">A</span><span>AJA routers</span></a>
+    <a class="nav-link" data-route="#/system/monitors" href="#/system/monitors"><span class="nav-link__icon" aria-hidden="true">M</span><span>Monitors</span></a>`;
 }
 
 function currentRoute() {
@@ -31,11 +32,12 @@ function currentRoute() {
   if (parts[0] === "cart" && parts[1]) return { type: "cart", id: decodeURIComponent(parts[1]) };
   if (parts[0] === "ecoflow") return { type: "ecoflow" };
   if (parts[0] === "system" && parts[1] === "aja") return { type: "aja" };
+  if (parts[0] === "system" && parts[1] === "monitors") return { type: "monitors" };
   return { type: "overview" };
 }
 
 function setActiveNavigation(route) {
-  const activeRoute = route.type === "cart" ? `#/cart/${encodeURIComponent(route.id)}` : route.type === "ecoflow" ? "#/ecoflow" : route.type === "aja" ? "#/system/aja" : "#/";
+  const activeRoute = route.type === "cart" ? `#/cart/${encodeURIComponent(route.id)}` : route.type === "ecoflow" ? "#/ecoflow" : route.type === "aja" ? "#/system/aja" : route.type === "monitors" ? "#/system/monitors" : "#/";
   navRoot.querySelectorAll("[data-route]").forEach((link) => {
     const active = link.dataset.route === activeRoute;
     link.classList.toggle("is-active", active);
@@ -75,6 +77,9 @@ function renderPage() {
   } else if (route.type === "aja") {
     breadcrumb.textContent = "Systems / AJA routers";
     contentRoot.innerHTML = sharedSystemsView(cartLayout);
+  } else if (route.type === "monitors") {
+    breadcrumb.textContent = "Systems / Monitors";
+    contentRoot.innerHTML = monitorSystemsView(cartLayout);
   } else {
     breadcrumb.textContent = "Village overview";
     contentRoot.innerHTML = overviewView(cartLayout, snapshot);
